@@ -69,13 +69,19 @@ if (process.env.NODE_ENV === 'production') {
 
 const PORT = process.env.PORT || 5000;
 
-// Connect DB & start server
-connectDB().then(async () => {
-  await seedDatabase();
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🌾 Varuna Gowri Modachuru Paruppu Kadai API live at http://localhost:${PORT}`);
+// Only start server when running directly (not on Vercel serverless)
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
+const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (!isVercel && isMainModule) {
+  connectDB().then(async () => {
+    await seedDatabase();
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`🌾 Varuna Gowri Modachuru Paruppu Kadai API live at http://localhost:${PORT}`);
+    });
   });
-});
+}
 
 export default app;
+
