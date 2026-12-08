@@ -4,7 +4,6 @@ import { connectDB } from '../config/db.js';
 import { UserModel } from '../models/User.js';
 import { ProductModel } from '../models/Product.js';
 import { CategoryModel } from '../models/Category.js';
-import { OrderModel } from '../models/Order.js';
 
 dotenv.config();
 
@@ -38,29 +37,7 @@ export const seedDatabase = async () => {
       console.log('ℹ️ Owner account already exists.');
     }
 
-    // 2. Seed Sample Customer
-    const sampleCustomer = await UserModel.findOne({ phone: '9443312345' });
-    let customerObj;
-    if (!sampleCustomer) {
-      const salt = await bcrypt.genSalt(10);
-      const custHash = await bcrypt.hash('customer123', salt);
-      customerObj = await UserModel.create({
-        name: 'Ravi Kumar',
-        email: 'ravikumar@gmail.com',
-        phone: '9443312345',
-        passwordHash: custHash,
-        role: 'customer',
-        address: '12 South Street, Puliampatti',
-        city: 'Erode',
-        pincode: '638459',
-        language: 'ta'
-      });
-      console.log('✅ Sample customer created: Ravi Kumar');
-    } else {
-      customerObj = sampleCustomer;
-    }
-
-    // 3. Seed Categories
+    // 2. Seed Categories
     const categoriesData = [
       { name: 'Paruppu / Pulses', nameTamil: 'பருப்பு வகைகள்', image: '/images/shop/pulses_sacks.jpg' },
       { name: 'Dal', nameTamil: 'பருப்பு', image: '/images/shop/pulses_sacks.jpg' },
@@ -84,7 +61,7 @@ export const seedDatabase = async () => {
       console.log('✅ Categories seeded.');
     }
 
-    // 4. Seed Products with Multiple Pack Sizes & Prices
+    // 3. Seed Products with Multiple Pack Sizes & Prices
     const productsData = [
       {
         name: 'Jeera (Cumin)',
@@ -229,42 +206,7 @@ export const seedDatabase = async () => {
       for (const prod of productsData) {
         await ProductModel.create(prod);
       }
-      console.log('✅ Sample products with multiple pack sizes seeded.');
-    }
-
-    // 5. Seed Sample Orders for Dashboard
-    const orderCount = await OrderModel.countDocuments({});
-    if (orderCount === 0 && customerObj) {
-      const todayStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-      await OrderModel.create({
-        orderNumber: 'ORD1025',
-        customerId: customerObj._id,
-        customerName: 'Ravi Kumar',
-        phone: '9443312345',
-        items: [
-          {
-            productId: 'sample_jeera',
-            name: 'Jeera (Cumin)',
-            nameTamil: 'சீரகம்',
-            variantId: 'var_jeera_1kg',
-            packSize: 1,
-            unit: 'kg',
-            price: 860,
-            priceAtPurchase: 860,
-            quantity: 2,
-            subtotal: 1720,
-            image: '/images/shop/spices_bins.jpg'
-          }
-        ],
-        totalAmount: 1720,
-        pickupDate: todayStr,
-        pickupTime: '5:00 PM',
-        note: 'Please pack in sturdy cloth bags',
-        status: 'CONFIRMED'
-      });
-
-      console.log('✅ Sample orders seeded.');
+      console.log('✅ Products with multiple pack sizes seeded.');
     }
 
     console.log('✨ Seed process completed successfully!');

@@ -39,7 +39,23 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/shop-info', shopRoutes);
 app.use('/api/photos', photoRoutes);
 
-// Health check endpoint
+// API Root & Health check endpoints
+app.get(['/', '/api'], (req, res) => {
+  res.json({
+    status: 'OK',
+    message: 'Varuna Gowri Modachuru Paruppu Kadai API is running',
+    shop: 'Varuna Gowri Modachuru Paruppu Kadai',
+    owner: 'Prabhu K',
+    location: 'Puliampatti, Erode, Tamil Nadu',
+    endpoints: {
+      health: '/api/health',
+      products: '/api/products',
+      categories: '/api/categories',
+      shopInfo: '/api/shop-info'
+    }
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
